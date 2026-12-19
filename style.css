@@ -1033,3 +1033,7 @@ tbody tr:nth-child(n+6) { animation-delay: .17s; }
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* PIN 1234 (role user): sembunyikan semua tombol hapus */
+body.role-user .danger-btn { display: none !important; }
