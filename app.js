@@ -4,7 +4,7 @@ const fields=[
   "asalRuangan","ruangRawatSelanjutnya","diagnosaMedis","diagnosaPost",
   "tindakan","jenisOperasi","jenis","asa","dokterAnestesi","dokterBedah",
   "dokterAsisten","perawatBedah","penataAnestesi","perawatInstrumen",
-  "perawatSirkulasi","jamRR"
+  "perawatSirkulasi","penggunaanImplan","jamRR"
 ];
 const labels={
   okAsal:"OK Asal",
@@ -16,10 +16,10 @@ const labels={
   dokterAnestesi:"Dokter Anestesi",dokterBedah:"Dokter Bedah",
   dokterAsisten:"Dokter Asisten",perawatBedah:"Perawat Bedah",
   penataAnestesi:"Penata Anestesi",perawatInstrumen:"Perawat Instrumen",
-  perawatSirkulasi:"Perawat Sirkulasi",jamRR:"Jam Masuk RR"
+  perawatSirkulasi:"Perawat Sirkulasi",penggunaanImplan:"Penggunaan Implan",jamRR:"Jam Masuk RR"
 };
 
-const anesthesiaTypes=["Spinal","GA","LMA","IV","Lokal","ETT","Epidural","Block","TIVA","OTT"];
+const anesthesiaTypes=["Spinal","GA","LMA","IV","Lokal","ETT","Epidural","Block","TIVA","OTT","Sedasi"];
 const jenisOperasiTypes=["Elektif","Emergensi"];
 const opRooms=["OK 3B","OK 4C","OK 5D"];
 const kamarOpTypes=["OK 1","OK 2","OK 3","OK 4","OK 5","OK 6"];
@@ -59,6 +59,200 @@ const spesialisMap={
 };
 const spesialisGroups=["Bedah Umum","Orthopedi","Bedah Anak","Bedah Plastik","Paru","Obgyn","Bedah Saraf","Bedah Thorax Cardio","THT","Kulit","Bedah Digestif","Bedah Mulut","Mata","Lainnya"];
 
+const MASTER_ALAT_OK = [
+  { kategori:1, nama:"Alat Bedah Dasar (Basic Surgical Set)", items:[
+    {nama:"Scalpel / Pisau Bedah (handle + blade No. 10, 11, 15, 20, 23)", fungsi:"Mengiris jaringan"},
+    {nama:"Gunting Bedah (Metzenbaum, Mayo, Cooper)", fungsi:"Memotong jaringan & benang"},
+    {nama:"Pinset Anatomis & Chirurgis", fungsi:"Menjepit jaringan"},
+    {nama:"Klem Arteri (Hemostat) — Kelly, Mosquito, Pean", fungsi:"Menjepit pembuluh darah"},
+    {nama:"Needle Holder", fungsi:"Menjepit jarum jahit"},
+    {nama:"Retraktor — Langenbeck, Volkmann, Weitlaner, Deaver", fungsi:"Menarik/membuka luka"},
+    {nama:"Gagang Skalpel & Blade", fungsi:"Pegangan pisau bedah"},
+    {nama:"Gunting Benang", fungsi:"Memotong benang jahit"},
+    {nama:"Bak Instrumen (Kidney Dish / Bowl)", fungsi:"Wadah alat & larutan"},
+    {nama:"Duk Klem (Towel Clamp)", fungsi:"Menjepit duk steril"},
+    {nama:"Arteri Kocher & Klem Babi", fungsi:"Menjepit jaringan tebal"}
+  ]},
+  { kategori:2, nama:"Alat Anestesi & Monitoring", items:[
+    {nama:"Mesin Anestesi (dengan vaporizer)", fungsi:"Memberikan gas anestesi"},
+    {nama:"Ventilator / Breathing Circuit", fungsi:"Bantuan napas"},
+    {nama:"Pulse Oximeter", fungsi:"Monitor saturasi O2"},
+    {nama:"ECG Monitor", fungsi:"Monitor jantung"},
+    {nama:"NIBP (Non-Invasive Blood Pressure)", fungsi:"Monitor tekanan darah"},
+    {nama:"Capnograph", fungsi:"Monitor CO2"},
+    {nama:"Laringoskop + Blade (Macintosh, Miller)", fungsi:"Intubasi"},
+    {nama:"Endotracheal Tube (ETT) berbagai ukuran", fungsi:"Jalan napas"},
+    {nama:"Suction Machine + Catheter Suction", fungsi:"Menghisap lendir/darah"},
+    {nama:"Oropharyngeal Airway (OPA) / Nasopharyngeal Airway (NPA)", fungsi:"Jalan napas"},
+    {nama:"Laryngeal Mask Airway (LMA)", fungsi:"Alternatif intubasi"},
+    {nama:"Stetoskop", fungsi:"Auskultasi"},
+    {nama:"Syringe Pump & Infusion Pump", fungsi:"Pemberian obat kontinu"},
+    {nama:"Defibrillator", fungsi:"Resusitasi jantung"},
+    {nama:"Tabung Oksigen + Regulator + Flowmeter", fungsi:"Suplai O2"},
+    {nama:"Mesin Penghangat Cairan (Fluid Warmer)", fungsi:"Hangatkan cairan IV"}
+  ]},
+  { kategori:3, nama:"Meja & Perabot Operasi", items:[
+    {nama:"Meja Operasi (Operating Table) — elektrik/hidrolik", fungsi:"Tempat pasien"},
+    {nama:"Meja Instrumen (Instrument Table)", fungsi:"Menata alat steril"},
+    {nama:"Meja Mayo", fungsi:"Meja alat dekat operator"},
+    {nama:"Standar Infus (IV Pole)", fungsi:"Gantung cairan"},
+    {nama:"Kursi Operator / Stool", fungsi:"Duduk operator"},
+    {nama:"Lampu Operasi (Operating Lamp) — LED/halogen", fungsi:"Penerangan"},
+    {nama:"Lampu Sorot Cadangan (Emergency Lamp)", fungsi:"Backup listrik"},
+    {nama:"Lemari Instrumen (Instrument Cabinet)", fungsi:"Penyimpanan alat"},
+    {nama:"Lemari Obat (Medicine Cabinet)", fungsi:"Penyimpanan obat"},
+    {nama:"Trolley Obat & Trolley Alat", fungsi:"Transport alat/obat"},
+    {nama:"Tabung Gas / Sentral Gas Medis", fungsi:"O2, N2O, udara tekan"},
+    {nama:"Tempat Sampah Medis (Kuning, Merah, Hitam)", fungsi:"Limbah"},
+    {nama:"Safety Box (Sharp Container)", fungsi:"Limbah tajam"}
+  ]},
+  { kategori:4, nama:"Alat Sterilisasi & Persiapan", items:[
+    {nama:"Autoclave", fungsi:"Sterilisasi uap panas"},
+    {nama:"Mesin Cuci Instrumen (Washer Disinfector)", fungsi:"Cuci alat"},
+    {nama:"Ultrasonic Cleaner", fungsi:"Cuci alat getaran ultrasonik"},
+    {nama:"Dryer Cabinet", fungsi:"Mengeringkan alat"},
+    {nama:"Sealer Sterilisasi", fungsi:"Menutup kemasan steril"},
+    {nama:"Indicator Sterilisasi (Chemical & Biological)", fungsi:"Verifikasi sterilitas"},
+    {nama:"Duk Steril, Gown, Sarung Tangan Steril", fungsi:"APD steril"},
+    {nama:"Masker, Kacamata Pelindung, Face Shield", fungsi:"APD"},
+    {nama:"Sepatu Boot OK / Shoe Cover", fungsi:"Alas kaki"},
+    {nama:"Hair Cap / Topi OK", fungsi:"Penutup kepala"}
+  ]},
+  { kategori:5, nama:"Alat Elektromedik (Electromedical)", items:[
+    {nama:"Electrosurgical Unit (ESU) / Cauter — Monopolar & Bipolar", fungsi:"Memotong & koagulasi"},
+    {nama:"Suction Unit (Vacuum Pump)", fungsi:"Hisap cairan"},
+    {nama:"C-Arm / X-Ray Mobile", fungsi:"Fluoroskopi saat operasi"},
+    {nama:"Microscope Operasi", fungsi:"Operasi mikro (mata, saraf)"},
+    {nama:"Endoskopi & Tower (Laparoskopi, Arthroskopi)", fungsi:"Operasi minimal invasif"},
+    {nama:"Light Source (Sumber Cahaya)", fungsi:"Untuk endoskopi"},
+    {nama:"Camera & Monitor Endoskopi", fungsi:"Visualisasi"},
+    {nama:"Insufflator CO2", fungsi:"Kembungkan rongga (laparoskopi)"},
+    {nama:"Harmonic Scalpel / LigaSure", fungsi:"Diseksi & koagulasi"},
+    {nama:"Drill & Saw Ortopedi (Oscillating Saw, Bone Drill)", fungsi:"Potong/bor tulang"},
+    {nama:"Tourniquet Otomatis", fungsi:"Hentikan aliran darah sementara"},
+    {nama:"Blood Warmer", fungsi:"Hangatkan darah"},
+    {nama:"Cell Saver", fungsi:"Cuci darah operasi"},
+    {nama:"Rapid Infuser", fungsi:"Infus cepat"}
+  ]},
+  { kategori:6, nama:"Alat Khusus per Spesialisasi", subkategori:[
+    {nama:"Bedah Ortopedi", items:[
+      {nama:"Bone Set (rongseng, klem tulang, retraktor Hohmann)", fungsi:"Set alat ortopedi"},
+      {nama:"Bone Drill, Bone Saw, Bone Cutter", fungsi:"Bor/potong tulang"},
+      {nama:"Screw, Plate, Wire, Implant Set", fungsi:"Implan ortopedi"},
+      {nama:"Exfix Set (External Fixator)", fungsi:"Fiksasi eksternal"},
+      {nama:"TCR/THR Instrument Set", fungsi:"Instrumen penggantian sendi"}
+    ]},
+    {nama:"Bedah Saraf", items:[
+      {nama:"Craniotome / Drill Kraniotomi", fungsi:"Bor kraniotomi"},
+      {nama:"CUSA (Cavitron Ultrasonic Surgical Aspirator)", fungsi:"Aspirator jaringan"},
+      {nama:"Micro Instrument Set", fungsi:"Set instrumen mikro"},
+      {nama:"VP Shunt Set", fungsi:"Set shunt ventrikuloperitoneal"},
+      {nama:"Head Frame / Mayfield Clamp", fungsi:"Fiksasi kepala"}
+    ]},
+    {nama:"Obstetri & Ginekologi", items:[
+      {nama:"Set SC (Sectio Caesarea)", fungsi:"Set operasi sesar"},
+      {nama:"Set Kuretase", fungsi:"Set kuretase"},
+      {nama:"Set Histerektomi", fungsi:"Set histerektomi"},
+      {nama:"Vaginal Speculum (Grave, Sims)", fungsi:"Spekulum vagina"},
+      {nama:"Tenakulum", fungsi:"Penjepit serviks"},
+      {nama:"Uterine Sound & Curette", fungsi:"Alat ukur & kuret rahim"},
+      {nama:"Vacuum Extractor / Forceps Obstetrik", fungsi:"Ekstraksi persalinan"}
+    ]},
+    {nama:"Bedah Digestif & Umum", items:[
+      {nama:"Laparotomi Set", fungsi:"Set laparotomi"},
+      {nama:"Bowel Clamp (Klem Usus)", fungsi:"Menjepit usus"},
+      {nama:"Gastrointestinal Anastomosis Set", fungsi:"Set anastomosis GI"},
+      {nama:"Stapler (GIA, EEA, Linear Stapler)", fungsi:"Stapler bedah"},
+      {nama:"Trocart & Laparoscopy Set", fungsi:"Set laparoskopi"}
+    ]},
+    {nama:"THT & Bedah Mulut", items:[
+      {nama:"Tonsilektomi Set", fungsi:"Set operasi tonsil"},
+      {nama:"Micro Ear Instrument", fungsi:"Instrumen mikro telinga"},
+      {nama:"Dental Extraction Set", fungsi:"Set pencabutan gigi"},
+      {nama:"Tracheostomy Set", fungsi:"Set trakeostomi"}
+    ]},
+    {nama:"Mata", items:[
+      {nama:"Micro Surgical Set", fungsi:"Set bedah mikro"},
+      {nama:"Phacoemulsification Machine", fungsi:"Mesin fakoemulsifikasi"},
+      {nama:"Ophthalmic Microscope", fungsi:"Mikroskop oftalmik"},
+      {nama:"Keratome, Forceps Mata", fungsi:"Instrumen mata"}
+    ]},
+    {nama:"Urologi", items:[
+      {nama:"Cystoscope / Ureteroscope / Nephroscope", fungsi:"Endoskopi urologi"},
+      {nama:"Resectoscope (TURP)", fungsi:"Resektoskop TURP"},
+      {nama:"Lithotripter (ESWL)", fungsi:"Pemecah batu ginjal"},
+      {nama:"Ureter Catheter & Stent Set", fungsi:"Kateter & stent ureter"}
+    ]}
+  ]},
+  { kategori:7, nama:"Bahan Habis Pakai (Disposabel)", items:[
+    {nama:"Benang Jahit (absorbable: catgut, vicryl; non-absorbable: silk, nylon)", fungsi:"Jahitan"},
+    {nama:"Kasa Steril, Kapas, Plester", fungsi:"Perban & dressing"},
+    {nama:"Spuit & Jarum berbagai ukuran", fungsi:"Injeksi"},
+    {nama:"Infus Set, Catheter IV, Abocath", fungsi:"Akses vena"},
+    {nama:"Urine Catheter (Foley, Nelaton)", fungsi:"Kateter urin"},
+    {nama:"NGT (Nasogastric Tube)", fungsi:"Selang lambung"},
+    {nama:"Handscoon Steril & Non-Steril", fungsi:"Sarung tangan"},
+    {nama:"Duk Steril (Disposable)", fungsi:"Duk steril"},
+    {nama:"Electrode ECG, Pulse Oximetry Probe", fungsi:"Elektroda monitor"},
+    {nama:"ETT, LMA, OPA, NPA (disposable)", fungsi:"Jalan napas"},
+    {nama:"Suction Catheter", fungsi:"Kateter hisap"},
+    {nama:"Set Transfusi Darah", fungsi:"Transfusi"},
+    {nama:"Povidone Iodine, Alkohol 70%, Chlorhexidine", fungsi:"Antiseptik"},
+    {nama:"Larutan NaCl 0,9% (flush)", fungsi:"Flush"},
+    {nama:"Formaldehid / Glutaraldehid (desinfektan alat)", fungsi:"Desinfektan"},
+    {nama:"Film & Bahan Radiologi (jika C-Arm)", fungsi:"Radiologi"}
+  ]},
+  { kategori:8, nama:"Alat Penunjang Keselamatan (Safety)", items:[
+    {nama:"APAR (Alat Pemadam Api Ringan)", fungsi:"Pemadam kebakaran"},
+    {nama:"Emergency Stop Button (Gas Medis)", fungsi:"Matikan gas sentral"},
+    {nama:"Tombol Emergency Listrik (UPS)", fungsi:"Backup listrik"},
+    {nama:"Genset Cadangan", fungsi:"Sumber listrik darurat"},
+    {nama:"Pintu Otomatis / Akses Kontrol", fungsi:"Sterilitas ruang"},
+    {nama:"HEPA Filter / Laminar Air Flow", fungsi:"Sirkulasi udara bersih"},
+    {nama:"Suhu & Kelembapan Ruang (Higrometer)", fungsi:"Kontrol lingkungan"},
+    {nama:"Tanda Peringatan Radiasi / Gas", fungsi:"Keselamatan"}
+  ]},
+  { kategori:9, nama:"Administrasi & Dokumentasi", items:[
+    {nama:"Formulir Laporan Operasi", fungsi:"Dokumentasi"},
+    {nama:"Buku Register OK / Log Book", fungsi:"Register"},
+    {nama:"Kartu Stok Alat & Bahan", fungsi:"Kartu stok"},
+    {nama:"SOP (Standar Operasional Prosedur)", fungsi:"Prosedur"},
+    {nama:"Lembar Ceklis Keselamatan Pasien (WHO Surgical Safety Checklist)", fungsi:"Ceklis keselamatan"},
+    {nama:"Papan Jadwal Operasi", fungsi:"Jadwal"},
+    {nama:"Komputer / Printer (SIMRS)", fungsi:"SIMRS"}
+  ]}
+];
+
+function kategoriSingkat(n){
+  const m={1:"Bedah Dasar",2:"Anestesi & Monitor",3:"Meja & Perabot",4:"Sterilisasi & APD",5:"Elektromedik",6:"Khusus Spesialis",7:"BHP Disposabel",8:"Keselamatan",9:"Administrasi"};
+  return m[n]||"-";
+}
+
+function seedInventoryFromMaster(){
+  const out=[];
+  MASTER_ALAT_OK.forEach(cat=>{
+    const push=(item,subName)=>{
+      const o=typeof item==="string"?{nama:item,fungsi:""}:item;
+      out.push({
+        id:uid(),
+        name:o.nama,
+        kategori:cat.kategori,
+        kategoriNama:cat.nama,
+        subkategori:subName||"",
+        fungsi:o.fungsi||"",
+        ok:"",
+        code:"",
+        condition:"Baik",
+        eligible:"Layak",
+        checked:today()
+      });
+    };
+    if(cat.subkategori)cat.subkategori.forEach(s=>s.items.forEach(i=>push(i,s.nama)));
+    else cat.items.forEach(i=>push(i));
+  });
+  return out;
+}
+
 function uid(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)}
 function esc(v=""){return String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 
@@ -68,6 +262,7 @@ const ROLE_KEY="okcenter_role";
 function isLoggedIn(){return sessionStorage.getItem(AUTH_KEY)==="1"}
 function getRole(){return sessionStorage.getItem(ROLE_KEY)||"admin"}
 function isAdmin(){return getRole()==="admin"}
+function canDelete(){return isAdmin()} // PIN 1234 (role user) tidak boleh menghapus
 
 function renderLogin(){
   document.body.innerHTML=`<div class="login-wrap"><div class="login-card">
@@ -136,10 +331,31 @@ function normalizeStateData(raw){
     id:m.id||uid(),type:m.type||"BHP",name:m.name||"",code:m.code||"",
     unit:m.unit||"",min:+m.min||0,status:m.status||"Aktif"
   }));
+
+  /* ==== TAMBAHAN: normalisasi inventaris (kategori 1-9) ==== */
+  data.inventory=data.inventory.map(i=>({
+    id:i.id||uid(),
+    name:i.name||"",
+    kategori:+i.kategori||0,
+    kategoriNama:i.kategoriNama||"",
+    subkategori:i.subkategori||"",
+    fungsi:i.fungsi||"",
+    ok:i.ok||"",
+    code:i.code||"",
+    condition:i.condition||"Baik",
+    eligible:i.eligible||"Layak",
+    checked:i.checked||today()
+  }));
+
+  if(!data.inventory.length && !data._invSeeded){
+    data.inventory = seedInventoryFromMaster();
+    data._invSeeded = true;
+  }
+  /* ==== AKHIR TAMBAHAN ==== */
+
   if(!data.notaDinas.length)data.notaDinas=createDefaultNotaDinas();
   return data;
 }
-
 const GOOGLE_SHEETS_API_URL="https://script.google.com/macros/s/AKfycbygp3ff0lOjRCG2lRt00HsntL1TzMlMxN0piutvq-RBf4cxeN9LxewEDCboXfTNNjQv/exec";
 const API_MESSAGE_CHANNEL="OKCENTER_SHEETS_API";
 const cloudMode=/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(GOOGLE_SHEETS_API_URL);
@@ -405,6 +621,7 @@ function operationForm(x={}){
     ${formField("Penata Anestesi","penataAnestesi","text",x.penataAnestesi||"",true,'list="dlPenata"')}
     ${formField("Perawat Instrumen","perawatInstrumen","text",x.perawatInstrumen||"",true,'list="dlNurse"')}
     ${formField("Perawat Sirkulasi","perawatSirkulasi","text",x.perawatSirkulasi||"",true,'list="dlNurse"')}
+    ${formField("Penggunaan Implan","penggunaanImplan","select",opts(["Ya","Tidak"],x.penggunaanImplan||"Tidak"),true)}
     ${formField("Jam Masuk RR","jamRR","text",x.jamRR||"",true,'class="time-input" placeholder="hh:mm" maxlength="5"')}
   </div></div>
   <datalist id="dlRooms">${rooms.map(r=>`<option value="${esc(r)}">`).join("")}</datalist>
@@ -413,7 +630,7 @@ function operationForm(x={}){
   <datalist id="dlAsisten"><option>PPDS</option>${doctorsBedah.map(x=>`<option>${esc(x)}</option>`).join("")}</datalist>
   <datalist id="dlNurse">${nurses.map(x=>`<option>${esc(x)}</option>`).join("")}</datalist>
   <datalist id="dlPenata">${penata.map(x=>`<option>${esc(x)}</option>`).join("")}</datalist>
-  <div class="form-actions"><button type="reset" class="ghost">↺ Reset</button><button class="primary" type="submit">✓ Simpan Operasi</button></div>
+  <div class="form-actions"><button type="reset" class="ghost">↺ Reset</button><button class="primary" type="submit">✓ Simpan Operasi</button><button type="button" class="success-btn" onclick="tambahBaruOperation()">＋ Tambah Baru</button></div>
   </form>`;
 }
 
@@ -777,7 +994,7 @@ window.printNotaDinas=id=>{
   w.document.close();
   setTimeout(()=>{w.focus();w.print()},400);
 };
-window.deleteNotaDinas=id=>{
+window.deleteNotaDinas=id=>{if(!canDelete())return toast("Akses hapus tidak tersedia untuk login ini");
   if(confirm("Hapus Nota Dinas ini?")){
     state.notaDinas=state.notaDinas.filter(x=>x.id!==id);
     persist();navigate("notadinas");toast("Nota Dinas dihapus");
@@ -843,28 +1060,45 @@ function employeeTable(rows){
 /* ============ INVENTORY ============ */
 function renderInventory(){
   return `<div class="page"><div class="panel">
-  <div class="panel-head"><div><h2>Inventaris OK</h2><p>Inventaris fisik, kondisi, dan kelayakan alat.</p></div>
+  <div class="panel-head"><div><h2>Inventaris OK</h2><p>Inventaris fisik, kondisi, dan kelayakan alat (Kategori 1–9).</p></div>
     <div class="toolbar">
-      <button class="primary" onclick="openInventoryModal()">＋ Tambah Inventaris</button>
+      <select class="search-input" id="invKategoriFilter" style="max-width:240px">
+        <option value="">Semua Kategori</option>
+        ${MASTER_ALAT_OK.map(c=>`<option value="${c.kategori}">${c.kategori}. ${esc(c.nama)}</option>`).join("")}
+      </select>
+      <input class="search-input" id="invSearch" placeholder="Cari nama / fungsi...">
+      <button class="primary" onclick="openInventoryModal()">＋ Tambah</button>
+      <button class="ghost" onclick="addMasterToInventory()">⇩ Muat Master Alat</button>
       <button class="danger-btn" onclick="deleteSelectedInventory()">Hapus Terpilih</button>
     </div>
   </div>
-  ${inventoryTable()}
+  <div id="invTable">${inventoryTable()}</div>
   </div></div>`;
 }
-function inventoryTable(filter=""){
-  let rows=state.inventory.filter(r=>(r.name||"").toLowerCase().includes(filter.toLowerCase()));
+function inventoryTable(filter="",katFilter=""){
+  let rows=state.inventory.filter(r=>{
+    const t=(r.name||"").toLowerCase().includes(filter.toLowerCase())
+         || (r.fungsi||"").toLowerCase().includes(filter.toLowerCase());
+    const k=!katFilter || String(r.kategori)===String(katFilter);
+    return t && k;
+  });
   return `<div class="table-wrap"><table><thead><tr>
     <th class="check-col"><input type="checkbox" class="check-all" data-target="inv" title="Pilih Semua"></th>
-    <th>No</th><th>Nama Barang</th><th>OK</th><th>Nomor Inventaris</th><th>Kondisi</th><th>Kelayakan</th><th>Terakhir Cek</th><th>Aksi</th>
+    <th>No</th><th>Kategori</th><th>Nama Barang</th><th>Fungsi</th><th>OK</th>
+    <th>Nomor Inventaris</th><th>Kondisi</th><th>Kelayakan</th><th>Terakhir Cek</th><th>Aksi</th>
   </tr></thead><tbody>${rows.length?rows.map((r,i)=>`<tr data-select-id="inv:${r.id}">
     <td class="check-col"><input type="checkbox" class="row-check" data-target="inv" data-id="${r.id}"></td>
-    <td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.ok)}</td><td>${esc(r.code)}</td>
+    <td>${i+1}</td>
+    <td>${r.kategori?'<span class="badge">'+r.kategori+'. '+esc(kategoriSingkat(r.kategori))+'</span>':'-'}</td>
+    <td>${esc(r.name)}${r.subkategori?'<br><small class="muted">'+esc(r.subkategori)+'</small>':''}</td>
+    <td><small class="muted">${esc(r.fungsi||"-")}</small></td>
+    <td>${esc(r.ok||"-")}</td>
+    <td>${esc(r.code||"-")}</td>
     <td><span class="badge ${r.condition==='Rusak'?'danger':r.condition==='Perlu Perbaikan'?'warn':''}">${esc(r.condition)}</span></td>
     <td>${r.eligible==='Layak'?'<span class="badge">Layak</span>':'<span class="badge danger">Tidak Layak</span>'}</td>
     <td>${esc(r.checked)}</td>
     <td class="action-cell"><button class="ghost" onclick="openInventoryModal('${r.id}')">Edit</button><button class="danger-btn" onclick="deleteInventory('${r.id}')">Hapus</button></td>
-  </tr>`).join(""):'<tr><td colspan="9" class="empty">Belum ada inventaris.</td></tr>'}</tbody></table></div>`;
+  </tr>`).join(""):'<tr><td colspan="11" class="empty">Belum ada inventaris.</td></tr>'}</tbody></table></div>`;
 }
 
 /* ============ STOCK ============ */
@@ -1317,7 +1551,16 @@ function bindPage(p){
   if(p==='import')bindImport();
   if(p==='settings'){$("#backupBtn")&&($("#backupBtn").onclick=backup);$("#restoreBtn")&&($("#restoreBtn").onclick=restore)}
   if(p==='reset')$("#resetAll")&&($("#resetAll").onclick=resetAll);
-  bindChecks();
+  if(p==='inventory'){
+  const sel=$("#invKategoriFilter"), inp=$("#invSearch");
+  const apply=()=>{
+    $("#invTable").innerHTML=inventoryTable(inp?inp.value:"", sel?sel.value:"");
+    bindChecks();bindLongPress();
+  };
+  if(sel)sel.onchange=apply;
+  if(inp)inp.oninput=apply;
+}
+bindChecks();
   bindLongPress();
   bindLogout();
 }
@@ -1366,9 +1609,17 @@ function saveOperation(e){
   state.operations.push(o);persist();toast('Data operasi berhasil disimpan');navigate('operations');
 }
 
+window.tambahBaruOperation=()=>{
+  let form=$("#operationForm");if(!form)return;
+  if(!form.reportValidity())return; // field wajib harus terisi dulu
+  let o={id:uid()};
+  fields.forEach(f=>o[f]=$("#"+f)?.value.trim()||"");
+  o.tanggal=normDate(o.tanggal);o.jamPreop=normTime(o.jamPreop);o.jamMulai=normTime(o.jamMulai);o.jamRR=normTime(o.jamRR);
+  state.operations.push(o);persist();toast('Data baru berhasil disimpan');navigate('operations');
+};
 window.editOperation=id=>{
   let x=state.operations.find(r=>r.id===id);if(!x)return;
-  renderPage('input');fields.forEach(f=>{let el=$("#"+f);if(el)el.value=x[f]||""});
+  renderPage('input');fields.forEach(f=>{let el=$("#"+f);if(el)el.value=x[f]||(f==="penggunaanImplan"?"Tidak":"")});
   bindDatePickers();
   $("#operationForm").onsubmit=e=>{
     e.preventDefault();let o={...x};
@@ -1377,74 +1628,59 @@ window.editOperation=id=>{
     state.operations=state.operations.map(r=>r.id===id?o:r);persist();toast('Data operasi diperbarui');navigate('operations');
   };
 };
-window.deleteOperation=id=>{if(confirm('Hapus data operasi ini?')){state.operations=state.operations.filter(x=>x.id!==id);persist();navigate(currentPage);toast('Data dihapus')}};
+window.deleteOperation=id=>{if(!canDelete())return toast("Akses hapus tidak tersedia untuk login ini");if(confirm('Hapus data operasi ini?')){state.operations=state.operations.filter(x=>x.id!==id);persist();navigate(currentPage);toast('Data dihapus')}};
 
 function getSelected(target){return $$(`.row-check[data-target="${target}"]:checked`).map(c=>c.dataset.id)}
-window.deleteSelectedOperations=()=>{
+window.deleteSelectedOperations=()=>{if(!canDelete())return toast("Akses hapus tidak tersedia untuk login ini");
   let ids=[...getSelected('ops'),...getSelected('rep-ops')];
   if(!ids.length)return toast('Pilih data terlebih dahulu');
   if(!confirm(`Hapus ${ids.length} data operasi?`))return;
   state.operations=state.operations.filter(o=>!ids.includes(o.id));persist();
   toast(`${ids.length} data operasi dihapus`);navigate(currentPage);
 };
-window.deleteSelectedEmployees=()=>{
+window.deleteSelectedEmployees=()=>{if(!canDelete())return toast("Akses hapus tidak tersedia untuk login ini");
   let ids=getSelected('emp');if(!ids.length)return toast('Pilih data terlebih dahulu');
   if(!confirm(`Hapus ${ids.length} pegawai?`))return;
   state.employees=state.employees.filter(e=>!ids.includes(e.id));persist();
   toast(`${ids.length} pegawai dihapus`);navigate(currentPage);
 };
-window.deleteSelectedInventory=()=>{
+window.deleteSelectedInventory=()=>{if(!canDelete())return toast("Akses hapus tidak tersedia untuk login ini");
   let ids=getSelected('inv');if(!ids.length)return toast('Pilih data terlebih dahulu');
   if(!confirm(`Hapus ${ids.length} inventaris?`))return;
   state.inventory=state.inventory.filter(i=>!ids.includes(i.id));persist();
   toast(`${ids.length} inventaris dihapus`);navigate(currentPage);
 };
-window.deleteSelectedMedical=()=>{
+window.deleteSelectedMedical=()=>{if(!canDelete())return toast("Akses hapus tidak tersedia untuk login ini");
   let ids=getSelected('med');if(!ids.length)return toast('Pilih data terlebih dahulu');
   if(!confirm(`Hapus ${ids.length} alkes?`))return;
   state.medical=state.medical.filter(m=>!ids.includes(m.id));persist();
   toast(`${ids.length} alkes dihapus`);navigate(currentPage);
 };
-window.deleteSelectedTransactions=(kind)=>{
+window.deleteSelectedTransactions=(kind)=>{if(!canDelete())return toast("Akses hapus tidak tersedia untuk login ini");
   let ids=getSelected(kind);if(!ids.length)return toast('Pilih data terlebih dahulu');
   if(!confirm(`Hapus ${ids.length} transaksi?`))return;
   state[kind]=state[kind].filter(x=>!ids.includes(x.id));persist();
   toast(`${ids.length} transaksi dihapus`);navigate(kind==='stockIn'?'stockin':'stockout');
 };
-window.deleteSelectedRequests=()=>{
+window.deleteSelectedRequests=()=>{if(!canDelete())return toast("Akses hapus tidak tersedia untuk login ini");
   let ids=getSelected('req');if(!ids.length)return toast('Pilih data terlebih dahulu');
   if(!confirm(`Hapus ${ids.length} permintaan?`))return;
   state.requests=state.requests.filter(x=>!ids.includes(x.id));persist();
   toast(`${ids.length} permintaan dihapus`);navigate('requests');
 };
 
-window.openEmployeeModal=(id,defaultRoom)=>{
-  let x=state.employees.find(r=>r.id===id)||{room:defaultRoom||opRooms[0]};
-  $("#modalTitle").textContent=id?'Edit Pegawai':'Tambah Pegawai';
-  $("#modalBody").innerHTML=`<form id="empForm"><div class="form-grid">
-    ${formField('Nama','empName','text',x.name||'',true)}
-    ${formField('Profesi','empProfession','text',x.profession||'',true)}
-    ${formField('Status','empStatus','select',opts(['Aktif','Nonaktif'],x.status||'Aktif'),true)}
-    ${formField('Kompetensi','empKompetensi','text',x.kompetensi||'',false)}
-    ${formField('Kamar OK','empRoom','select',opts(opRooms,x.room),true)}
-  </div><div class="form-actions"><button type="button" class="ghost" id="cancelModal">Batal</button><button class="primary">Simpan</button></div></form>`;
-  $("#modal").showModal();
-  $("#empForm").onsubmit=e=>{
-    e.preventDefault();
-    let o={id:id||uid(),name:$("#empName").value.trim(),profession:$("#empProfession").value.trim(),status:$("#empStatus").value,kompetensi:$("#empKompetensi").value.trim(),room:$("#empRoom").value};
-    if(id)state.employees=state.employees.map(r=>r.id===id?o:r);else state.employees.push(o);
-    persist();$("#modal").close();navigate('employees');toast('Pegawai disimpan');
-  };
-};
-window.deleteEmployee=id=>{if(confirm('Hapus pegawai ini?')){state.employees=state.employees.filter(x=>x.id!==id);persist();navigate('employees');toast('Pegawai dihapus')}};
-
 window.openInventoryModal=(id)=>{
   let x=state.inventory.find(r=>r.id===id)||{};
   $("#modalTitle").textContent=id?'Edit Inventaris':'Tambah Inventaris';
+  const katOpts=`<option value="">- Pilih Kategori -</option>`+
+    MASTER_ALAT_OK.map(c=>`<option value="${c.kategori}" ${x.kategori===c.kategori?'selected':''}>${c.kategori}. ${esc(c.nama)}</option>`).join("");
   $("#modalBody").innerHTML=`<form id="invForm"><div class="form-grid">
     ${formField('Nama Barang','ivName','text',x.name||'',true)}
+    ${formField('Kategori','ivKategori','select',katOpts,false)}
+    ${formField('Sub Kategori','ivSub','text',x.subkategori||'',false,'placeholder="cth: Bedah Ortopedi"')}
+    ${formField('Fungsi','ivFungsi','text',x.fungsi||'',false)}
     ${formField('OK','ivOk','select',opts(opRooms,x.ok||opRooms[0]),true)}
-    ${formField('Nomor Inventaris','ivCode','text',x.code||'',true)}
+    ${formField('Nomor Inventaris','ivCode','text',x.code||'',false)}
     ${formField('Kondisi','ivCondition','select',opts(['Baik','Perlu Perbaikan','Rusak'],x.condition||'Baik'),true)}
     ${formField('Kelayakan','ivEligible','select',opts(['Layak','Tidak Layak'],x.eligible||'Layak'),true)}
     ${formField('Terakhir Cek','ivChecked','date',x.checked||today(),true)}
@@ -1452,13 +1688,36 @@ window.openInventoryModal=(id)=>{
   $("#modal").showModal();bindDatePickers();
   $("#invForm").onsubmit=e=>{
     e.preventDefault();
-    let o={id:id||uid(),name:$("#ivName").value.trim(),ok:$("#ivOk").value,code:$("#ivCode").value.trim(),condition:$("#ivCondition").value,eligible:$("#ivEligible").value,checked:normDate($("#ivChecked").value)};
+    const kat=+$("#ivKategori").value||0;
+    const katObj=MASTER_ALAT_OK.find(c=>c.kategori===kat);
+    let o={
+      id:id||uid(),
+      name:$("#ivName").value.trim(),
+      kategori:kat,
+      kategoriNama:katObj?katObj.nama:"",
+      subkategori:$("#ivSub").value.trim(),
+      fungsi:$("#ivFungsi").value.trim(),
+      ok:$("#ivOk").value,
+      code:$("#ivCode").value.trim(),
+      condition:$("#ivCondition").value,
+      eligible:$("#ivEligible").value,
+      checked:normDate($("#ivChecked").value)
+    };
     if(id)state.inventory=state.inventory.map(r=>r.id===id?o:r);else state.inventory.push(o);
     persist();$("#modal").close();navigate('inventory');toast('Inventaris disimpan');
   };
 };
-window.deleteInventory=id=>{if(confirm('Hapus inventaris?')){state.inventory=state.inventory.filter(x=>x.id!==id);persist();navigate('inventory');toast('Dihapus')}};
-
+window.deleteInventory=id=>{if(!canDelete())return toast("Akses hapus tidak tersedia untuk login ini");if(confirm('Hapus inventaris?')){state.inventory=state.inventory.filter(x=>x.id!==id);persist();navigate('inventory');toast('Dihapus')}};
+window.addMasterToInventory=()=>{
+  if(!confirm("Muat seluruh alat dari Master Data (Kategori 1–9) yang belum ada di inventaris?"))return;
+  const existing=new Set(state.inventory.map(i=>String(i.name||"").toLowerCase()));
+  const newItems=seedInventoryFromMaster().filter(i=>!existing.has(i.name.toLowerCase()));
+  if(!newItems.length)return toast("Semua alat master sudah ada di inventaris");
+  state.inventory.push(...newItems);
+  persist();
+  navigate('inventory');
+  toast(newItems.length+" alat ditambahkan dari master");
+};
 window.openMedicalModal=(id)=>{
   let x=state.medical.find(r=>r.id===id)||{type:'BHP'};
   $("#modalTitle").textContent=id?'Edit Alkes':'Tambah Alkes';
@@ -1478,7 +1737,7 @@ window.openMedicalModal=(id)=>{
     persist();$("#modal").close();navigate('stock');toast('Alkes disimpan');
   };
 };
-window.deleteMedical=id=>{if(confirm('Hapus alkes ini?')){state.medical=state.medical.filter(x=>x.id!==id);persist();navigate('stock');toast('Dihapus')}};
+window.deleteMedical=id=>{if(!canDelete())return toast("Akses hapus tidak tersedia untuk login ini");if(confirm('Hapus alkes ini?')){state.medical=state.medical.filter(x=>x.id!==id);persist();navigate('stock');toast('Dihapus')}};
 
 window.openStockModal=(kind)=>{
   let title=kind==='stockIn'?'Barang Masuk':'Barang Keluar';
@@ -1542,6 +1801,7 @@ const aliases={
   diagnosaPost:['diagnosa pasca operasi','diagnosa pasca bedah','diagnosa postoperasi','diagnosa post op','diagnosis post op','diagnosa post','diagnosis post','diagnosa akhir','dx post op','dx post','post op'],
   tindakan:['tindakan operasi','tindakan bedah','tindakan op','nama tindakan','nama operasi','tindakan','prosedur','operasi'],
   jenisOperasi:['jenis operasi','tipe operasi','sifat operasi','kategori operasi','kategori op','tipe op','cito elektif','elektif cito','elektif emergensi','emergensi','cito'],
+  penggunaanImplan:['penggunaan implan','implan','pakai implan'],
   jenis:['jenis anestesi','tipe anestesi','metode anestesi','teknik anestesi','macam anestesi','pembiusan','anestesi'],
   asa:['status fisik asa','klasifikasi asa','status asa','skor asa','grade asa','asa'],
   dokterAnestesi:['dokter anestesi','dr anestesi','dr. anestesi','dokter anastesi','sp an','span','dpjp anestesi'],
